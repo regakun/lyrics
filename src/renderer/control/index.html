@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lyrics - Control Panel & Settings</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="dashboard">
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar">
+      <div class="brand">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="#00f2fe">
+          <path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/>
+        </svg>
+        <span>LyricsX Linux</span>
+      </div>
+
+      <nav class="nav-menu">
+        <button class="nav-item active" data-tab="tab-nowplaying">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"/>
+          </svg>
+          Now Playing
+        </button>
+
+        <button class="nav-item" data-tab="tab-search">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8"/>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+          </svg>
+          Search Lyrics
+        </button>
+
+        <button class="nav-item" data-tab="tab-appearance">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>
+          </svg>
+          Appearance
+        </button>
+
+        <button class="nav-item" data-tab="tab-bridge">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="2" y="2" width="20" height="8" rx="2" ry="2"/>
+            <rect x="2" y="14" width="20" height="8" rx="2" ry="2"/>
+            <line x1="6" y1="6" x2="6.01" y2="6"/>
+            <line x1="6" y1="18" x2="6.01" y2="18"/>
+          </svg>
+          Bridge & Status
+        </button>
+      </nav>
+    </aside>
+
+    <!-- Main Content Tabs -->
+    <main class="content">
+      <!-- TAB 1: NOW PLAYING -->
+      <section id="tab-nowplaying" class="tab-pane active">
+        <h2>Now Playing</h2>
+
+        <div class="card now-playing-card">
+          <div class="track-details">
+            <span class="badge" id="player-badge">MPRIS</span>
+            <h3 id="current-title">No Track Playing</h3>
+            <p id="current-artist" class="subtext">Connect YouTube Music or playing media to auto-recognize</p>
+          </div>
+
+          <div class="lyrics-source-info">
+            <span class="source-label">Source: <strong id="lyric-source">None</strong></span>
+            <span class="synced-label">Synced: <strong id="lyric-synced">No</strong></span>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Lyric Timing Offset Fine-Tuner</h3>
+          <p class="description">Adjust timing delay if lyrics appear slightly early or late.</p>
+
+          <div class="offset-controls">
+            <button id="btn-offset-down-sec" class="btn">-1s</button>
+            <button id="btn-offset-down-ms" class="btn">-0.1s</button>
+            <span id="offset-display-value" class="offset-value">0.0s</span>
+            <button id="btn-offset-up-ms" class="btn">+0.1s</button>
+            <button id="btn-offset-up-sec" class="btn">+1s</button>
+            <button id="btn-offset-reset" class="btn btn-secondary">Reset</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Full Track Lyrics Preview</h3>
+          <div id="full-lyrics-box" class="lyrics-scroll-box">
+            <p class="placeholder-text">Lyrics will appear here when a track is playing...</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: SEARCH LYRICS -->
+      <section id="tab-search" class="tab-pane">
+        <h2>Search & Match Lyrics</h2>
+        <p class="description">Search LRCLIB and NetEase databases for custom synced lyrics.</p>
+
+        <div class="search-form">
+          <input type="text" id="search-title-input" placeholder="Song Title (e.g. Starboy)" class="input-field">
+          <input type="text" id="search-artist-input" placeholder="Artist (e.g. The Weeknd)" class="input-field">
+          <button id="btn-search" class="btn btn-primary">Search Lyrics</button>
+        </div>
+
+        <div class="card">
+          <h3>Search Results</h3>
+          <div id="search-results-list" class="results-list">
+            <p class="placeholder-text">Enter song details above to search...</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: APPEARANCE -->
+      <section id="tab-appearance" class="tab-pane">
+        <h2>Appearance & Behavior</h2>
+
+        <div class="card grid-settings">
+          <div class="setting-item">
+            <label for="setting-font-size">Font Size (Active Line)</label>
+            <input type="range" id="setting-font-size" min="16" max="42" value="24">
+            <span id="val-font-size">24px</span>
+          </div>
+
+          <div class="setting-item">
+            <label for="setting-bg-color">Background Color & Opacity</label>
+            <input type="color" id="setting-bg-color" value="#0f172a">
+          </div>
+
+          <div class="setting-item">
+            <label for="setting-click-through">Click-Through Overlay Mode</label>
+            <input type="checkbox" id="setting-click-through">
+            <span class="subtext">Clicks pass through lyrics window</span>
+          </div>
+
+          <div class="setting-item">
+            <label for="setting-lock-pos">Lock Window Position</label>
+            <input type="checkbox" id="setting-lock-pos">
+            <span class="subtext">Disable window dragging</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: BRIDGE & STATUS -->
+      <section id="tab-bridge" class="tab-pane">
+        <h2>YouTube Music Linux Integration</h2>
+
+        <div class="card">
+          <h3>1. MPRIS D-Bus Auto-Recognition (Native)</h3>
+          <p>YouTube Music running in Chrome, Brave, Firefox, or YouTube Music Desktop App automatically emits MPRIS DBus signals. Make sure media keys/MPRIS is enabled in your browser flags.</p>
+        </div>
+
+        <div class="card">
+          <h3>2. Direct Web Bridge (Port 16123)</h3>
+          <p>If MPRIS is disabled, you can use the built-in HTTP/WebSocket bridge running at <code>http://127.0.0.1:16123/ytm/update</code>.</p>
+          <div class="code-box">
+            <code>POST http://127.0.0.1:16123/ytm/update</code><br>
+            <code>{"title":"Song Name","artist":"Artist Name","duration":210,"position":15000,"status":"Playing"}</code>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

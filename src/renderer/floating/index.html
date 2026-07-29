@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Floating Lyrics</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="app" class="lyrics-container">
+    <!-- Hover Top Bar with Controls -->
+    <div id="drag-handle" class="drag-bar">
+      <div class="drag-indicator">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M5 9h14M5 15h14"/>
+        </svg>
+        <span id="track-title-info" class="track-info">Waiting for YouTube Music...</span>
+      </div>
+      <div class="control-actions">
+        <button id="btn-offset-minus" class="icon-btn" title="Offset -0.5s">-0.5s</button>
+        <span id="offset-badge" class="offset-tag">0s</span>
+        <button id="btn-offset-plus" class="icon-btn" title="Offset +0.5s">+0.5s</button>
+        <button id="btn-lock" class="icon-btn" title="Toggle Lock">
+          <svg id="lock-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+          </svg>
+        </button>
+        <button id="btn-settings" class="icon-btn" title="Open Settings">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Lyrics Lines Display -->
+    <div id="lyrics-content" class="lyrics-content">
+      <div id="line-prev" class="lyric-line line-prev"></div>
+      <div id="line-active" class="lyric-line line-active">Waiting for YouTube Music...</div>
+      <div id="line-next" class="lyric-line line-next"></div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
