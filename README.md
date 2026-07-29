@@ -56,28 +56,70 @@ lyrics/
 
 ## Getting Started
 
-### Requirements
-- Node.js (v18+) & `npm`
-- Linux OS (Ubuntu, Fedora, Arch Linux, Debian, etc.) with `playerctl` installed (`sudo apt install playerctl` or `sudo dnf install playerctl`)
+### Prerequisites
 
-### Development & Execution
+#### Arch-based Distros (Arch Linux, Manjaro, EndeavourOS, Garuda)
+
+Install Node.js, `npm`, and `playerctl` via `pacman`:
 
 ```bash
-# 1. Install dependencies
+sudo pacman -S nodejs npm playerctl
+```
+
+If using an AUR helper (`yay` or `paru`):
+
+```bash
+yay -S nodejs npm playerctl
+```
+
+#### Debian / Ubuntu / Linux Mint
+
+```bash
+sudo apt update
+sudo apt install nodejs npm playerctl
+```
+
+#### Fedora / RHEL
+
+```bash
+sudo dnf install nodejs npm playerctl
+```
+
+---
+
+### Installation & Execution
+
+```bash
+# 1. Clone the repository
+git clone https://github.com/regakun/lyrics.git
+cd lyrics
+
+# 2. Install Node.js dependencies
 npm install
 
-# 2. Run app in development mode
+# 3. Launch application in development mode
 npm run dev
 
-# 3. Start standard Electron app
+# 4. Start standard application
 npm start
 ```
 
-### Packaging for Linux (.AppImage / .deb)
+---
+
+### Packaging for Arch & Linux (.AppImage, .pacman, .deb)
+
+You can build `.AppImage`, `.pacman` (Arch native package), and `.deb` distribution packages using `electron-builder`:
 
 ```bash
-# Build Linux AppImage / deb executable packages
+# Build standalone AppImage and Linux distribution packages
 npm run build
+```
+
+To run the built `.AppImage` directly on Arch Linux:
+
+```bash
+chmod +x dist/lyrics-linux-1.0.0.AppImage
+./dist/lyrics-linux-1.0.0.AppImage
 ```
 
 ---
