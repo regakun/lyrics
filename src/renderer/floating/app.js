@@ -1,0 +1,176 @@
+// Floating Lyrics Renderer Logic
+
+let currentLyrics = null;
+let currentTrack = null;
+let currentStore = null;
+let activeLineIndex = -1;
+let animFrameId = null;
+
+let lastPositionMs = 0;
+let lastUpdateTimestamp = 0;
+let isPlaying = false;
+
+// DOM Elements
+const elTrackInfo = document.getElementById('track-title-info');
+const elLinePrev = document.getElementById('line-prev');
+const elLineActive = document.getElementById('line-active');
+const elLineNext = document.getElementById('line-next');
+const elOffsetBadge = document.getElementById('offset-badge');
+const elBtnOffsetMinus = document.getElementById('btn-offset-minus');
+const elBtnOffsetPlus = document.getElementById('btn-offset-plus');
+const elBtnLock = document.getElementById('btn-lock');
+const elBtnSettings = document.getElementById('btn-settings');
+const elContainer = document.getElementById('app');
+
+// Initialize
+async function init() {
+  currentStore = await window.api.getStore();
+  applyStoreSettings(currentStore);
+
+  // Set up IPC Listeners
+  window.api.onTrackUpdate(data => {
+    currentTrack = data.track;
+    currentLyrics = data.lyrics;
+    updateTrackHeader();
+    resetActiveLine();
+  });
+
+  window.api.onPositionUpdate(track => {
+    currentTrack = track;
+    lastPositionMs = track.position || 0;
+    lastUpdateTimestamp = performance.now();
+    isPlaying = track.status === 'Playing';
+  });
+
+  window.api.onStoreUpdated(store => {
+    currentStore = store;
+    applyStoreSettings(store);
+  });
+
+  // Action Buttons
+  elBtnOffsetMinus.addEventListener('click', async () => {
+    const currOffset = currentStore?.lyrics?.offsetMs || 0;
+    const newOffset = currOffset - 500;
+    await window.api.updateStore('lyrics.offsetMs', newOffset);
+  });
+
+  elBtnOffsetPlus.addEventListener('click', async () => {
+    const currOffset = currentStore?.lyrics?.offsetMs || 0;
+    const newOffset = currOffset + 500;
+    await window.api.updateStore('lyrics.offsetMs', newOffset);
+  });
+
+  elBtnLock.addEventListener('click', async () => {
+    const currLocked = currentStore?.window?.locked || false;
+    await window.api.toggleLock(!currLocked);
+  });
+
+  elBtnSettings.addEventListener('click', () => {
+    window.api.openControlPanel();
+  });
+
+  // Start Animation Loop
+  startAnimationLoop();
+}
+
+function applyStoreSettings(store) {
+  if (!store) return;
+
+  const app = store.appearance || {};
+  const win = store.window || {};
+  const lyr = store.lyrics || {};
+
+  // Custom Font Size & Colors
+  if (app.fontSize) {
+    elLineActive.style.fontSize = `${app.fontSize}px`;
+    elLinePrev.style.fontSize = `${Math.round(app.fontSize * 0.65)}px`;
+    elLineNext.style.fontSize = `${Math.round(app.fontSize * 0.65)}px`;
+  }
+
+  if (app.fontFamily) {
+    document.body.style.fontFamily = app.fontFamily;
+  }
+
+  if (app.backgroundColor) {
+    elContainer.style.background = app.backgroundColor;
+  }
+
+  // Offset badge
+  const offsetSec = (lyr.offsetMs || 0) / 1000;
+  elOffsetBadge.textContent = `${offsetSec > 0 ? '+' : ''}${offsetSec}s`;
+
+  // Lock visual state
+  if (win.locked) {
+    elContainer.classList.add('is-locked');
+  } else {
+    elContainer.classList.remove('is-locked');
+  }
+}
+
+function updateTrackHeader() {
+  if (currentTrack && currentTrack.title) {
+    elTrackInfo.textContent = `${currentTrack.title} — ${currentTrack.artist || 'Unknown Artist'}`;
+  } else {
+    elTrackInfo.textContent = 'Waiting for YouTube Music...';
+  }
+}
+
+function resetActiveLine() {
+  activeLineIndex = -1;
+  renderLyricLines();
+}
+
+function getCurrentPlaybackTimeMs() {
+  if (!isPlaying) return lastPositionMs;
+  const now = performance.now();
+  const elapsed = now - lastUpdateTimestamp;
+  const offset = currentStore?.lyrics?.offsetMs || 0;
+  return lastPositionMs + elapsed + offset;
+}
+
+function startAnimationLoop() {
+  function loop() {
+    if (currentLyrics && currentLyrics.parsed && currentLyrics.parsed.length > 0) {
+      const currentMs = getCurrentPlaybackTimeMs();
+      const lines = currentLyrics.parsed;
+
+      let matchedIndex = 0;
+      for (let i = 0; i < lines.length; i++) {
+        if (lines[i].time <= currentMs) {
+          matchedIndex = i;
+        } else {
+          break;
+        }
+      }
+
+      if (matchedIndex !== activeLineIndex) {
+        activeLineIndex = matchedIndex;
+        renderLyricLines();
+      }
+    }
+
+    animFrameId = requestAnimationFrame(loop);
+  }
+
+  loop();
+}
+
+function renderLyricLines() {
+  if (!currentLyrics || !currentLyrics.parsed || currentLyrics.parsed.length === 0) {
+    elLinePrev.textContent = '';
+    elLineActive.textContent = currentTrack?.title ? `No synced lyrics for "${currentTrack.title}"` : 'Waiting for YouTube Music...';
+    elLineNext.textContent = '';
+    return;
+  }
+
+  const lines = currentLyrics.parsed;
+  const curr = lines[activeLineIndex];
+  const prev = lines[activeLineIndex - 1];
+  const next = lines[activeLineIndex + 1];
+
+  elLinePrev.textContent = prev ? prev.text : '';
+  elLineActive.textContent = curr ? curr.text : '';
+  elLineNext.textContent = next ? next.text : '';
+}
+
+document.addEventListener('DOMContentLoaded', init);
