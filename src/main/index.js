@@ -107,6 +107,7 @@ function updateTrayMenu() {
 
   const isClickThrough = store.get('window.clickThrough');
   const isLocked = store.get('window.locked');
+  const isFurigana = store.get('lyrics.showFurigana') !== false;
 
   const contextMenu = Menu.buildFromTemplate([
     {
@@ -114,6 +115,12 @@ function updateTrayMenu() {
       enabled: false
     },
     { type: 'separator' },
+    {
+      label: 'Japanese Furigana (ルビ表示)',
+      type: 'checkbox',
+      checked: isFurigana,
+      click: () => toggleFurigana()
+    },
     {
       label: isClickThrough ? 'Disable Click-Through (Interactive)' : 'Enable Click-Through (Pass-through)',
       type: 'checkbox',
@@ -138,6 +145,17 @@ function updateTrayMenu() {
   ]);
 
   tray.setContextMenu(contextMenu);
+}
+
+function toggleFurigana(forceVal) {
+  const current = store.get('lyrics.showFurigana') !== false;
+  const next = forceVal !== undefined ? forceVal : !current;
+  store.set('lyrics.showFurigana', next);
+
+  const updatedData = store.loadData();
+  if (floatingWindow) floatingWindow.webContents.send('store-updated', updatedData);
+  if (controlWindow) controlWindow.webContents.send('store-updated', updatedData);
+  updateTrayMenu();
 }
 
 function toggleClickThrough(forceVal) {
