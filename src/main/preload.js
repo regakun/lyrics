@@ -8,6 +8,10 @@ contextBridge.exposeInMainWorld('api', {
   setIgnoreMouse: ignore => ipcRenderer.invoke('set-ignore-mouse', ignore),
   searchLyrics: (title, artist, duration) => ipcRenderer.invoke('search-lyrics', { title, artist, duration }),
   applyLyrics: (lyrics) => ipcRenderer.invoke('apply-lyrics', lyrics),
+  searchLyricsCandidates: (title, artist) => ipcRenderer.invoke('search-lyrics-candidates', { title, artist }),
+  previewLyricsCandidate: (candidate) => ipcRenderer.invoke('preview-lyrics-candidate', { candidate }),
+  applyLyricsCandidate: (candidate) => ipcRenderer.invoke('apply-lyrics-candidate', { candidate }),
+  getCurrentTrack: () => ipcRenderer.invoke('get-current-track'),
   openControlPanel: () => ipcRenderer.invoke('open-control'),
 
   onTrackUpdate: callback => {

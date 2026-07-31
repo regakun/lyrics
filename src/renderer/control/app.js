@@ -54,6 +54,7 @@ const valGlowOpacity = document.getElementById('val-glow-opacity');
 
 const inputFuriganaColor = document.getElementById('setting-furigana-color');
 
+const inputOneLine = document.getElementById('setting-one-line');
 const inputTransparentBg = document.getElementById('setting-transparent-bg');
 const inputShowFurigana = document.getElementById('setting-show-furigana');
 const inputClickThrough = document.getElementById('setting-click-through');
@@ -87,6 +88,18 @@ async function init() {
     currentStore = store;
     applyStoreValues(store);
   });
+
+  // Query current track state on startup to prevent race conditions
+  try {
+    const initialData = await window.api.getCurrentTrack();
+    if (initialData && initialData.track) {
+      currentTrack = initialData.track;
+      currentLyrics = initialData.lyrics;
+      updateTrackInfo();
+    }
+  } catch (e) {
+    // Ignore
+  }
 
   // Offset Event Handlers
   btnOffsetDownSec.addEventListener('click', () => adjustOffset(-1000));
@@ -152,6 +165,10 @@ async function init() {
     window.api.updateStore('appearance.furiganaColor', e.target.value);
   });
 
+  inputOneLine.addEventListener('change', e => {
+    window.api.updateStore('appearance.oneLineMode', e.target.checked);
+  });
+
   inputTransparentBg.addEventListener('change', e => {
     window.api.updateStore('appearance.transparentBg', e.target.checked);
   });
@@ -166,6 +183,13 @@ async function init() {
 
   inputLockPos.addEventListener('change', e => {
     window.api.toggleLock(e.target.checked);
+  });
+
+  inputSearchTitle.addEventListener('input', () => {
+    inputSearchTitle.dataset.autoPrefilled = 'false';
+  });
+  inputSearchArtist.addEventListener('input', () => {
+    inputSearchArtist.dataset.autoPrefilled = 'false';
   });
 }
 
@@ -220,6 +244,7 @@ function applyStoreValues(store) {
   // Furigana
   inputFuriganaColor.value = app.furiganaColor || '#38bdf8';
 
+  inputOneLine.checked = Boolean(app.oneLineMode);
   inputTransparentBg.checked = Boolean(app.transparentBg);
   inputShowFurigana.checked = lyr.showFurigana !== false;
   inputClickThrough.checked = Boolean(win.clickThrough);
@@ -240,6 +265,16 @@ function updateTrackInfo() {
     elPlayerBadge.textContent = currentTrack.player || 'MPRIS';
     elCurrentTitle.textContent = currentTrack.title;
     elCurrentArtist.textContent = currentTrack.artist || 'Unknown Artist';
+
+    // Prefill search inputs on track change if they haven't been edited manually
+    if (!inputSearchTitle.value || inputSearchTitle.dataset.autoPrefilled === 'true') {
+      inputSearchTitle.value = currentTrack.title;
+      inputSearchTitle.dataset.autoPrefilled = 'true';
+    }
+    if (!inputSearchArtist.value || inputSearchArtist.dataset.autoPrefilled === 'true') {
+      inputSearchArtist.value = currentTrack.artist || '';
+      inputSearchArtist.dataset.autoPrefilled = 'true';
+    }
   } else {
     elPlayerBadge.textContent = 'MPRIS';
     elCurrentTitle.textContent = 'No Track Playing';
@@ -284,54 +319,104 @@ async function handleSearch() {
   elSearchResultsList.innerHTML = `<p class="placeholder-text">Searching lyrics databases...</p>`;
 
   try {
-    const result = await window.api.searchLyrics(title, artist, 0);
-    if (result && (result.parsed?.length > 0 || result.raw)) {
-      latestSearchResult = result;
-      const isPlaying = currentTrack && currentTrack.title;
-      
-      elSearchResultsList.innerHTML = `
-        <div class="card" style="background:#0b0f19; gap: 8px;">
-          <div style="display:flex; justify-content:space-between; align-items:center; width:100%;">
-            <h4 style="margin:0; text-align:left; font-size:14px; font-weight:600;">${result.trackName || title} — ${result.artistName || artist}</h4>
-            <button id="btn-apply-lyrics" class="btn btn-primary" style="padding: 6px 12px; font-size: 11px; white-space: nowrap;" ${isPlaying ? '' : 'disabled style="opacity:0.5; cursor:not-allowed;"'}>
-              ${isPlaying ? 'Use These Lyrics' : 'No Active Track'}
-            </button>
+    const candidates = await window.api.searchLyricsCandidates(title, artist);
+    if (candidates && candidates.length > 0) {
+      elSearchResultsList.innerHTML = candidates.map((cand, index) => {
+        const sourceClass = cand.source.toLowerCase();
+        const durationMin = cand.duration ? `${Math.floor(cand.duration / 60)}:${String(cand.duration % 60).padStart(2, '0')}` : 'Unknown';
+        
+        return `
+          <div class="candidate-card" id="candidate-${index}">
+            <div class="candidate-header">
+              <div>
+                <h4 class="candidate-title" style="margin: 0; text-align: left;">${cand.title}</h4>
+                <div class="candidate-meta" style="margin-top: 4px;">
+                  <span class="subtext">${cand.artist}</span>
+                  ${cand.album ? `<span class="subtext" style="color:#475569;">•</span> <span class="subtext">${cand.album}</span>` : ''}
+                  <span class="subtext" style="color:#475569;">•</span> <span class="subtext">${durationMin}</span>
+                  <span class="candidate-badge source-${sourceClass}">${cand.source}</span>
+                </div>
+              </div>
+            </div>
+            <div class="candidate-actions" style="margin-top: 8px;">
+              <button class="btn btn-preview" data-index="${index}" style="padding: 6px 12px; font-size: 11px;">Preview Lyrics</button>
+              <button class="btn btn-apply-candidate btn-primary" data-index="${index}" style="padding: 6px 12px; font-size: 11px;">Use These Lyrics</button>
+            </div>
+            <div class="candidate-preview-container" id="preview-container-${index}" style="display:none; margin-top: 8px;"></div>
           </div>
-          <p class="subtext" style="margin:0;">Source: ${result.source} | Synced: ${result.synced ? 'Yes' : 'No'}</p>
-          <div class="lyrics-scroll-box" style="margin-top:10px;">
-            ${result.parsed.map(l => `<div>[${formatTimeMs(l.time)}] ${l.text}</div>`).join('')}
-          </div>
-        </div>
-      `;
+        `;
+      }).join('');
 
-      if (isPlaying) {
-        document.getElementById('btn-apply-lyrics').addEventListener('click', handleApplyLyrics);
-      }
+      // Attach preview listeners
+      const previewButtons = elSearchResultsList.querySelectorAll('.btn-preview');
+      previewButtons.forEach(btn => {
+        btn.addEventListener('click', async () => {
+          const idx = parseInt(btn.dataset.index, 10);
+          const cand = candidates[idx];
+          const previewContainer = document.getElementById(`preview-container-${idx}`);
+          
+          if (previewContainer.style.display === 'block') {
+            previewContainer.style.display = 'none';
+            btn.textContent = 'Preview Lyrics';
+            return;
+          }
+
+          previewContainer.innerHTML = '<p class="subtext">Loading preview...</p>';
+          previewContainer.style.display = 'block';
+          btn.textContent = 'Hide Preview';
+
+          try {
+            const previewData = await window.api.previewLyricsCandidate(cand);
+            if (previewData && previewData.parsed && previewData.parsed.length > 0) {
+              previewContainer.innerHTML = `
+                <div class="candidate-preview-box">
+                  ${previewData.parsed.map(l => `<div class="candidate-preview-line">[${formatTimeMs(l.time)}] ${l.text}</div>`).join('')}
+                </div>
+              `;
+            } else {
+              previewContainer.innerHTML = '<p class="subtext" style="color:#ef4444;">No lyrics content found (could be instrumental).</p>';
+            }
+          } catch (err) {
+            previewContainer.innerHTML = `<p class="subtext" style="color:#ef4444;">Error loading preview: ${err.message}</p>`;
+          }
+        });
+      });
+
+      // Attach apply listeners
+      const applyButtons = elSearchResultsList.querySelectorAll('.btn-apply-candidate');
+      applyButtons.forEach(btn => {
+        btn.addEventListener('click', async () => {
+          if (!currentTrack || !currentTrack.title) {
+            alert('No track is currently playing. Please start playing a song first.');
+            return;
+          }
+
+          const idx = parseInt(btn.dataset.index, 10);
+          const cand = candidates[idx];
+          const originalText = btn.textContent;
+          btn.textContent = 'Applying...';
+          btn.disabled = true;
+
+          try {
+            const success = await window.api.applyLyricsCandidate(cand);
+            if (success) {
+              alert(`Successfully applied lyrics to "${currentTrack.title}"!`);
+            } else {
+              alert('Failed to apply lyrics.');
+            }
+          } catch (err) {
+            alert(`Error applying lyrics: ${err.message}`);
+          } finally {
+            btn.textContent = originalText;
+            btn.disabled = false;
+          }
+        });
+      });
     } else {
-      elSearchResultsList.innerHTML = `<p class="placeholder-text">No lyrics found for "${title}".</p>`;
+      elSearchResultsList.innerHTML = `<p class="placeholder-text">No lyrics candidates found for "${title}".</p>`;
     }
   } catch (e) {
     elSearchResultsList.innerHTML = `<p class="placeholder-text" style="color:#ef4444;">Search failed: ${e.message}</p>`;
-  }
-}
-
-async function handleApplyLyrics() {
-  if (!currentTrack || !currentTrack.title) {
-    alert('No track is currently playing. Please start playing a song first.');
-    return;
-  }
-
-  if (!latestSearchResult) return;
-
-  try {
-    const success = await window.api.applyLyrics(latestSearchResult);
-    if (success) {
-      alert(`Applied lyrics to "${currentTrack.title}"!`);
-    } else {
-      alert('Failed to apply lyrics.');
-    }
-  } catch (e) {
-    alert('Error applying lyrics: ' + e.message);
   }
 }
 

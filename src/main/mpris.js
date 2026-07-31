@@ -15,10 +15,12 @@ class MPRISMonitor extends EventEmitter {
     };
     this.bus = null;
     this.pollInterval = null;
-    this.init();
+    this.initialized = false;
   }
 
   async init() {
+    if (this.initialized) return;
+    this.initialized = true;
     try {
       const dbus = require('dbus-next');
       this.bus = dbus.sessionBus();
