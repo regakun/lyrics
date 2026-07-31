@@ -49,8 +49,8 @@ class MPRISMonitor extends EventEmitter {
   }
 
   checkPlayerctlStatus() {
-    // Check for youtube-music, chromium, firefox, brave, or active mpris player
-    const cmd = `playerctl metadata --format '{"player":"{{playerName}}","status":"{{status}}","title":"{{title}}","artist":"{{artist}}","album":"{{album}}","position":{{position}},"length":{{mpris:length}}}' 2>/dev/null`;
+    // Check for youtube-music, chromium, chrome, brave, firefox, edge, opera, vivaldi or active mpris player
+    const cmd = `playerctl metadata --format '{{playerName}}===#==={{status}}===#==={{title}}===#==={{artist}}===#==={{album}}===#==={{position}}===#==={{mpris:length}}' 2>/dev/null`;
 
     exec(cmd, (err, stdout) => {
       if (err || !stdout.trim()) {
@@ -59,18 +59,27 @@ class MPRISMonitor extends EventEmitter {
 
       try {
         const lines = stdout.trim().split('\n');
-        // Prefer YouTube Music or Chromium if multiple players exist
-        let rawJson = lines.find(l => l.toLowerCase().includes('youtube') || l.toLowerCase().includes('chromium')) || lines[0];
-        const data = JSON.parse(rawJson);
+        
+        // Prefer browsers or YouTube Music if multiple players exist
+        const keywords = ['youtube', 'chromium', 'chrome', 'brave', 'firefox', 'opera', 'edge', 'vivaldi'];
+        let targetLine = lines.find(l => {
+          const lower = l.toLowerCase();
+          return keywords.some(kw => lower.includes(kw));
+        }) || lines[0];
+
+        if (!targetLine) return;
+
+        const parts = targetLine.split('===#===');
+        if (parts.length < 7) return;
 
         const newTrack = {
-          title: data.title || '',
-          artist: data.artist || '',
-          album: data.album || '',
-          duration: data.length ? Math.round(data.length / 1000000) : 0, // convert microseconds to seconds
-          position: data.position ? Math.round(data.position / 1000) : 0, // convert microseconds to ms
-          status: data.status || 'Stopped',
-          player: data.player || 'MPRIS'
+          player: parts[0] || 'MPRIS',
+          status: parts[1] || 'Stopped',
+          title: parts[2] || '',
+          artist: parts[3] || '',
+          album: parts[4] || '',
+          position: parts[5] ? Math.round(Number(parts[5]) / 1000) : 0, // convert microseconds to ms
+          duration: parts[6] ? Math.round(Number(parts[6]) / 1000000) : 0 // convert microseconds to seconds
         };
 
         const changed =
