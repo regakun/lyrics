@@ -232,6 +232,25 @@ function setupIPC() {
     return await lyricsEngine.getLyrics(title, artist, duration);
   });
 
+  ipcMain.handle('apply-lyrics', async (event, lyrics) => {
+    if (currentTrackState && currentTrackState.title) {
+      // Cache this lyric under the current track's name and artist
+      lyricsEngine.saveCachedLyrics(currentTrackState.title, currentTrackState.artist, lyrics);
+      
+      // Update local state and broadcast
+      currentLyrics = lyrics;
+      const payload = {
+        track: currentTrackState,
+        lyrics: currentLyrics
+      };
+
+      if (floatingWindow) floatingWindow.webContents.send('track-update', payload);
+      if (controlWindow) controlWindow.webContents.send('track-update', payload);
+      return true;
+    }
+    return false;
+  });
+
   ipcMain.handle('open-control', () => {
     createControlWindow();
   });

@@ -199,6 +199,130 @@ class LyricsEngine {
   }
 
   /**
+   * Fetch lyrics from KuGou API
+   */
+  async fetchFromKuGou(title, artist, durationSec = 0) {
+    try {
+      const cleanTitle = this.cleanTrackTitle(title);
+      const cleanArtist = artist ? artist.split(',')[0].split('feat')[0].split('ft')[0].trim() : '';
+      const query = `${cleanTitle} ${cleanArtist}`.trim();
+      const durationMs = durationSec > 0 ? Math.round(durationSec * 1000) : 0;
+
+      // 1. Search for the song to get the FileHash
+      const searchUrl = 'http://songsearch.kugou.com/song_search_v2';
+      const searchRes = await axios.get(searchUrl, {
+        params: {
+          keyword: query,
+          page: 1,
+          pagesize: 5,
+          platform: 'WebFilter',
+          userid: '0',
+          is_high: '1'
+        },
+        headers: {
+          'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
+        },
+        timeout: 5000
+      });
+
+      const lists = searchRes.data?.data?.lists;
+      if (!lists || lists.length === 0) return null;
+
+      // Pick the best matched candidate by duration
+      let bestSong = lists[0];
+      if (durationMs > 0) {
+        const matched = lists.find(s => Math.abs((s.Duration || 0) * 1000 - durationMs) < 5000);
+        if (matched) bestSong = matched;
+      }
+
+      const hash = bestSong.FileHash || bestSong.HQFileHash;
+      if (!hash) return null;
+
+      // 2. Query lyrics using the hash
+      const lyricSearchUrl = 'http://lyrics.kugou.com/search';
+      const lyricSearchRes = await axios.get(lyricSearchUrl, {
+        params: {
+          ver: 1,
+          man: 'yes',
+          client: 'pc',
+          hash: hash
+        },
+        headers: {
+          'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
+        },
+        timeout: 5000
+      });
+
+      const candidates = lyricSearchRes.data?.candidates;
+      if (candidates && candidates.length > 0) {
+        const bestCandidate = candidates[0];
+
+        // 3. Download the lyric content using id and accesskey
+        const downloadUrl = 'http://lyrics.kugou.com/download';
+        const downloadRes = await axios.get(downloadUrl, {
+          params: {
+            ver: 1,
+            client: 'pc',
+            id: bestCandidate.id,
+            accesskey: bestCandidate.accesskey,
+            fmt: 'lrc',
+            charset: 'utf8'
+          },
+          headers: {
+            'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
+          },
+          timeout: 5000
+        });
+
+        const base64Content = downloadRes.data?.content;
+        if (base64Content) {
+          const lrc = Buffer.from(base64Content, 'base64').toString('utf8');
+          if (lrc && lrc.trim()) {
+            return {
+              source: 'KuGou',
+              synced: lrc.includes('['),
+              raw: lrc,
+              parsed: this.parseLRC(lrc),
+              trackName: bestSong.SongName,
+              artistName: bestSong.SingerName
+            };
+          }
+        }
+      }
+    } catch (e) {
+      // Silently ignore KuGou errors
+    }
+    return null;
+  }
+
+  /**
+   * Fetch lyrics from Lyrics.ovh API
+   */
+  async fetchFromLyricsOvh(title, artist) {
+    try {
+      const cleanTitle = this.cleanTrackTitle(title);
+      const cleanArtist = artist ? artist.split(',')[0].split('feat')[0].split('ft')[0].trim() : '';
+
+      const res = await axios.get(`https://api.lyrics.ovh/v1/${encodeURIComponent(cleanArtist)}/${encodeURIComponent(cleanTitle)}`, {
+        timeout: 5000
+      });
+      if (res.data && res.data.lyrics) {
+        return {
+          source: 'Lyrics.ovh',
+          synced: false,
+          raw: res.data.lyrics,
+          parsed: this.parseLRC(res.data.lyrics),
+          trackName: title,
+          artistName: artist
+        };
+      }
+    } catch (e) {
+      // Silently ignore Lyrics.ovh errors
+    }
+    return null;
+  }
+
+  /**
    * Primary method: Get lyrics with auto-recognition & caching
    */
   async getLyrics(title, artist, durationSec = 0) {
@@ -218,6 +342,22 @@ class LyricsEngine {
       const neteaseLyrics = await this.fetchFromNetEase(title, artist);
       if (neteaseLyrics && neteaseLyrics.synced) {
         lyrics = neteaseLyrics;
+      }
+    }
+
+    // If still not found or unsynced, try KuGou
+    if (!lyrics || !lyrics.synced) {
+      const kugouLyrics = await this.fetchFromKuGou(title, artist, durationSec);
+      if (kugouLyrics && (kugouLyrics.synced || !lyrics)) {
+        lyrics = kugouLyrics;
+      }
+    }
+
+    // Last resort: If still absolutely nothing, try Lyrics.ovh for plain text
+    if (!lyrics) {
+      const ovhLyrics = await this.fetchFromLyricsOvh(title, artist);
+      if (ovhLyrics) {
+        lyrics = ovhLyrics;
       }
     }
 
