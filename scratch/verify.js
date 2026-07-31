@@ -15,9 +15,9 @@ console.log('Line 2:', parsed[1]);
 console.log('Line 3:', parsed[2]);
 
 if (parsed.length === 3 && parsed[0].time === 12340 && parsed[1].time === 18500 && parsed[2].time === 25000) {
-  console.log('✅ LRC Parser Test Passed!');
+  console.log('[PASSED] LRC Parser Test Passed!');
 } else {
-  console.error('❌ LRC Parser Test Failed!');
+  console.error('[FAILED] LRC Parser Test Failed!');
   process.exit(1);
 }
 
@@ -29,7 +29,7 @@ console.log('Raw Title:', rawTitle);
 console.log('Clean Title:', clean);
 
 if (clean === "Starboy ft. Daft Punk") {
-  console.log('✅ Title Cleaner Test Passed!');
+  console.log('[PASSED] Title Cleaner Test Passed!');
 } else {
-  console.log('⚠️ Title Cleaner Output:', clean);
+  console.log('[WARNING] Title Cleaner Output:', clean);
 }

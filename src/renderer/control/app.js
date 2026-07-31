@@ -33,6 +33,7 @@ const elSearchResultsList = document.getElementById('search-results-list');
 const inputFontSize = document.getElementById('setting-font-size');
 const valFontSize = document.getElementById('val-font-size');
 const inputBgColor = document.getElementById('setting-bg-color');
+const inputTransparentBg = document.getElementById('setting-transparent-bg');
 const inputShowFurigana = document.getElementById('setting-show-furigana');
 const inputClickThrough = document.getElementById('setting-click-through');
 const inputLockPos = document.getElementById('setting-lock-pos');
@@ -82,6 +83,10 @@ async function init() {
     window.api.updateStore('appearance.fontSize', parseInt(e.target.value, 10));
   });
 
+  inputTransparentBg.addEventListener('change', e => {
+    window.api.updateStore('appearance.transparentBg', e.target.checked);
+  });
+
   inputShowFurigana.addEventListener('change', e => {
     window.api.updateStore('lyrics.showFurigana', e.target.checked);
   });
@@ -112,6 +117,7 @@ function applyStoreValues(store) {
     valFontSize.textContent = `${app.fontSize}px`;
   }
 
+  inputTransparentBg.checked = Boolean(app.transparentBg);
   inputShowFurigana.checked = lyr.showFurigana !== false;
   inputClickThrough.checked = Boolean(win.clickThrough);
   inputLockPos.checked = Boolean(win.locked);
