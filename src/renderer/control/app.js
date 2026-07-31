@@ -89,6 +89,18 @@ async function init() {
     applyStoreValues(store);
   });
 
+  // Query current track state on startup to prevent race conditions
+  try {
+    const initialData = await window.api.getCurrentTrack();
+    if (initialData && initialData.track) {
+      currentTrack = initialData.track;
+      currentLyrics = initialData.lyrics;
+      updateTrackInfo();
+    }
+  } catch (e) {
+    // Ignore
+  }
+
   // Offset Event Handlers
   btnOffsetDownSec.addEventListener('click', () => adjustOffset(-1000));
   btnOffsetDownMs.addEventListener('click', () => adjustOffset(-100));

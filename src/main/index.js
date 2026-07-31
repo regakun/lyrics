@@ -251,6 +251,13 @@ function setupIPC() {
     return false;
   });
 
+  ipcMain.handle('get-current-track', () => {
+    return {
+      track: currentTrackState,
+      lyrics: currentLyrics
+    };
+  });
+
   ipcMain.handle('open-control', () => {
     createControlWindow();
   });
@@ -290,6 +297,9 @@ app.whenReady().then(async () => {
     if (floatingWindow) floatingWindow.webContents.send('position-update', track);
     if (controlWindow) controlWindow.webContents.send('position-update', track);
   });
+
+  // Start MPRIS Monitor after listeners are registered to avoid race conditions
+  mpris.init();
 });
 
 app.on('window-all-closed', () => {
