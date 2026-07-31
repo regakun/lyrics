@@ -13,6 +13,7 @@ A modern, high-performance Linux desktop floating lyrics application auto-recogn
 - :musical_note: **Auto-Recognition**: Automatically tracks song changes and playback position from YouTube Music playing in Chrome, Brave, Firefox, Edge, or dedicated YouTube Music desktop clients via Linux **MPRIS2 D-Bus**.
 - :globe_with_meridians: **Local Web Bridge**: Built-in HTTP/WebSocket bridge (`http://127.0.0.1:16123`) allowing web extensions or browser userscripts to report YouTube Music playback status directly.
 - :zap: **Multi-Source Lyric Engine**: Fetches synchronized `.lrc` lyrics from **LRCLIB** (free open-source lyrics API) and **NetEase Cloud Music**, with offline disk caching and plain-text fallback.
+- :font: **Japanese Furigana (ルビ表示)**: Automatic Kanji-to-Hiragana Furigana annotations rendered using HTML `<ruby>` elements above Japanese text, plus support for pre-annotated LRC notation `漢字(かんじ)`.
 - :art: **Floating Desktop Overlay**:
   - Transparent, always-on-top, borderless floating overlay window with glassmorphism aesthetics.
   - Active line gradient glow (`#00f2fe` → `#4facfe`) and smooth animated lyric transitions.

@@ -168,9 +168,23 @@ function renderLyricLines() {
   const prev = lines[activeLineIndex - 1];
   const next = lines[activeLineIndex + 1];
 
-  elLinePrev.textContent = prev ? prev.text : '';
-  elLineActive.textContent = curr ? curr.text : '';
-  elLineNext.textContent = next ? next.text : '';
+  setLineElement(elLinePrev, prev);
+  setLineElement(elLineActive, curr);
+  setLineElement(elLineNext, next);
+}
+
+function setLineElement(el, line) {
+  if (!el) return;
+  if (!line) {
+    el.innerHTML = '';
+    return;
+  }
+  const showFurigana = currentStore?.lyrics?.showFurigana !== false;
+  if (showFurigana && line.furiganaHtml) {
+    el.innerHTML = line.furiganaHtml;
+  } else {
+    el.textContent = line.text || '';
+  }
 }
 
 document.addEventListener('DOMContentLoaded', init);
