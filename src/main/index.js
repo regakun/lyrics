@@ -108,6 +108,7 @@ function updateTrayMenu() {
   const isClickThrough = store.get('window.clickThrough');
   const isLocked = store.get('window.locked');
   const isFurigana = store.get('lyrics.showFurigana') !== false;
+  const isTransparentBg = store.get('appearance.transparentBg') === true;
 
   const contextMenu = Menu.buildFromTemplate([
     {
@@ -115,6 +116,12 @@ function updateTrayMenu() {
       enabled: false
     },
     { type: 'separator' },
+    {
+      label: '100% Transparent Background',
+      type: 'checkbox',
+      checked: isTransparentBg,
+      click: () => toggleTransparentBg()
+    },
     {
       label: 'Japanese Furigana (ルビ表示)',
       type: 'checkbox',
@@ -145,6 +152,17 @@ function updateTrayMenu() {
   ]);
 
   tray.setContextMenu(contextMenu);
+}
+
+function toggleTransparentBg(forceVal) {
+  const current = store.get('appearance.transparentBg') === true;
+  const next = forceVal !== undefined ? forceVal : !current;
+  store.set('appearance.transparentBg', next);
+
+  const updatedData = store.loadData();
+  if (floatingWindow) floatingWindow.webContents.send('store-updated', updatedData);
+  if (controlWindow) controlWindow.webContents.send('store-updated', updatedData);
+  updateTrayMenu();
 }
 
 function toggleFurigana(forceVal) {

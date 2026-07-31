@@ -19,6 +19,7 @@ const defaults = {
     inactiveColor: '#a0aec0',
     backgroundColor: 'rgba(15, 23, 42, 0.75)',
     blurBackground: true,
+    transparentBg: false,
     showTwoLines: true,
     alignment: 'center'
   },

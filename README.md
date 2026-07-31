@@ -10,16 +10,17 @@ A modern, high-performance Linux desktop floating lyrics application auto-recogn
 
 ## Key Features
 
-- :musical_note: **Auto-Recognition**: Automatically tracks song changes and playback position from YouTube Music playing in Chrome, Brave, Firefox, Edge, or dedicated YouTube Music desktop clients via Linux **MPRIS2 D-Bus**.
-- :globe_with_meridians: **Local Web Bridge**: Built-in HTTP/WebSocket bridge (`http://127.0.0.1:16123`) allowing web extensions or browser userscripts to report YouTube Music playback status directly.
-- :zap: **Multi-Source Lyric Engine**: Fetches synchronized `.lrc` lyrics from **LRCLIB** (free open-source lyrics API) and **NetEase Cloud Music**, with offline disk caching and plain-text fallback.
-- :font: **Japanese Furigana (ルビ表示)**: Automatic Kanji-to-Hiragana Furigana annotations rendered using HTML `<ruby>` elements above Japanese text, plus support for pre-annotated LRC notation `漢字(かんじ)`.
-- :art: **Floating Desktop Overlay**:
+- **Auto-Recognition**: Automatically tracks song changes and playback position from YouTube Music playing in Chrome, Brave, Firefox, Edge, or dedicated YouTube Music desktop clients via Linux **MPRIS2 D-Bus**.
+- **Local Web Bridge**: Built-in HTTP/WebSocket bridge (`http://127.0.0.1:16123`) allowing web extensions or browser userscripts to report YouTube Music playback status directly.
+- **Multi-Source Lyric Engine**: Fetches synchronized `.lrc` lyrics from **LRCLIB** (free open-source lyrics API) and **NetEase Cloud Music**, with offline disk caching and plain-text fallback.
+- **Japanese Furigana (ルビ表示)**: Automatic Kanji-to-Hiragana Furigana annotations rendered using HTML `<ruby>` elements above Japanese text, plus support for pre-annotated LRC notation `漢字(かんじ)`.
+- **Floating Desktop Overlay**:
   - Transparent, always-on-top, borderless floating overlay window with glassmorphism aesthetics.
-  - Active line gradient glow (`#00f2fe` → `#4facfe`) and smooth animated lyric transitions.
+  - **100% Transparent Background Mode**: Fully removes the background card, adding a crisp 1.5px black text outline around lyrics so text stands out against any wallpaper or application.
+  - Active line gradient glow (`#00f2fe` -> `#4facfe`) and smooth animated lyric transitions.
   - **Click-Through Mode**: Click through the lyrics window onto underlying applications.
   - **Position Lock**: Prevent accidental dragging while working.
-- :control_knobs: **Control Panel & Fine-Tuner**:
+- **Control Panel & Fine-Tuner**:
   - Live millisecond offset fine-tuner (`-1s`, `-0.1s`, `+0.1s`, `+1s`).
   - Manual lyrics search engine.
   - Customizable font sizes and window colors.
@@ -37,6 +38,7 @@ lyrics/
 │   │   ├── index.js           # Electron main process & tray menu
 │   │   ├── mpris.js           # Linux MPRIS D-Bus auto-recognition listener
 │   │   ├── lyricsEngine.js    # LRCLIB & NetEase LRC lyric engine & cache
+│   │   ├── furigana.js        # Japanese Furigana Kuroshiro engine
 │   │   ├── httpBridge.js      # Local REST/WebSocket bridge (port 16123)
 │   │   ├── store.js           # Configuration and cache store
 │   │   └── preload.js         # IPC security bridge
@@ -57,28 +59,70 @@ lyrics/
 
 ## Getting Started
 
-### Requirements
-- Node.js (v18+) & `npm`
-- Linux OS (Ubuntu, Fedora, Arch Linux, Debian, etc.) with `playerctl` installed (`sudo apt install playerctl` or `sudo dnf install playerctl`)
+### Prerequisites
 
-### Development & Execution
+#### Arch-based Distros (Arch Linux, Manjaro, EndeavourOS, Garuda)
+
+Install Node.js, `npm`, and `playerctl` via `pacman`:
 
 ```bash
-# 1. Install dependencies
+sudo pacman -S nodejs npm playerctl
+```
+
+If using an AUR helper (`yay` or `paru`):
+
+```bash
+yay -S nodejs npm playerctl
+```
+
+#### Debian / Ubuntu / Linux Mint
+
+```bash
+sudo apt update
+sudo apt install nodejs npm playerctl
+```
+
+#### Fedora / RHEL
+
+```bash
+sudo dnf install nodejs npm playerctl
+```
+
+---
+
+### Installation & Execution
+
+```bash
+# 1. Clone the repository
+git clone https://github.com/regakun/lyrics.git
+cd lyrics
+
+# 2. Install Node.js dependencies
 npm install
 
-# 2. Run app in development mode
+# 3. Launch application in development mode
 npm run dev
 
-# 3. Start standard Electron app
+# 4. Start standard application
 npm start
 ```
 
-### Packaging for Linux (.AppImage / .deb)
+---
+
+### Packaging for Arch & Linux (.AppImage, .pacman, .deb)
+
+You can build `.AppImage`, `.pacman` (Arch native package), and `.deb` distribution packages using `electron-builder`:
 
 ```bash
-# Build Linux AppImage / deb executable packages
+# Build standalone AppImage and Linux distribution packages
 npm run build
+```
+
+To run the built `.AppImage` directly on Arch Linux:
+
+```bash
+chmod +x dist/lyrics-linux-1.0.0.AppImage
+./dist/lyrics-linux-1.0.0.AppImage
 ```
 
 ---

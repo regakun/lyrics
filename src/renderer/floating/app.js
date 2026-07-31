@@ -95,6 +95,13 @@ function applyStoreSettings(store) {
     elContainer.style.background = app.backgroundColor;
   }
 
+  // Transparent Background Mode
+  if (app.transparentBg) {
+    elContainer.classList.add('is-transparent-bg');
+  } else {
+    elContainer.classList.remove('is-transparent-bg');
+  }
+
   // Offset badge
   const offsetSec = (lyr.offsetMs || 0) / 1000;
   elOffsetBadge.textContent = `${offsetSec > 0 ? '+' : ''}${offsetSec}s`;

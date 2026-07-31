@@ -18,9 +18,9 @@ async function verifyFurigana() {
   console.log('  Furigana HTML:', res2.furiganaHtml);
 
   if (res1.furiganaHtml.includes('<ruby>') && res2.furiganaHtml.includes('<ruby>')) {
-    console.log('\n✅ Japanese Furigana Engine Test Passed!');
+    console.log('\n[PASSED] Japanese Furigana Engine Test Passed!');
   } else {
-    console.error('\n❌ Furigana Test Failed!');
+    console.error('\n[FAILED] Furigana Test Failed!');
     process.exit(1);
   }
 }
