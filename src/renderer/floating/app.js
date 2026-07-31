@@ -47,6 +47,24 @@ async function init() {
     applyStoreSettings(store);
   });
 
+  // Query current track state on startup to prevent race conditions
+  try {
+    const initialData = await window.api.getCurrentTrack();
+    if (initialData && initialData.track) {
+      currentTrack = initialData.track;
+      currentLyrics = initialData.lyrics;
+      updateTrackHeader();
+      resetActiveLine();
+
+      // Update playback position
+      lastPositionMs = currentTrack.position || 0;
+      lastUpdateTimestamp = performance.now();
+      isPlaying = currentTrack.status === 'Playing';
+    }
+  } catch (e) {
+    // Ignore
+  }
+
   // Action Buttons
   elBtnOffsetMinus.addEventListener('click', async () => {
     const currOffset = currentStore?.lyrics?.offsetMs || 0;
