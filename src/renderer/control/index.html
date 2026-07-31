@@ -120,13 +120,64 @@
         <div class="card grid-settings">
           <div class="setting-item">
             <label for="setting-font-size">Font Size (Active Line)</label>
-            <input type="range" id="setting-font-size" min="16" max="42" value="24">
-            <span id="val-font-size">24px</span>
+            <div style="display:flex; align-items:center; gap:8px;">
+              <input type="range" id="setting-font-size" min="16" max="42" value="24" style="width:100px;">
+              <span id="val-font-size" style="min-width:35px; text-align:right;">24px</span>
+            </div>
+          </div>
+
+          <div class="setting-item">
+            <label for="setting-font-family">Font Family</label>
+            <select id="setting-font-family" class="input-field" style="max-width:180px; padding:4px 8px; font-size:12px; height:auto; flex:none;">
+              <option value='-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif'>System Default</option>
+              <option value='monospace'>Monospace</option>
+              <option value='"Courier New", Courier, monospace'>Courier New</option>
+              <option value='Georgia, serif'>Georgia (Serif)</option>
+              <option value='"Comic Sans MS", cursive'>Comic Sans</option>
+              <option value='Impact, Charcoal, sans-serif'>Impact</option>
+            </select>
           </div>
 
           <div class="setting-item">
             <label for="setting-bg-color">Background Color & Opacity</label>
-            <input type="color" id="setting-bg-color" value="#0f172a">
+            <div style="display:flex; align-items:center; gap:8px;">
+              <input type="color" id="setting-bg-color" value="#0f172a">
+              <input type="range" id="setting-bg-opacity" min="0" max="100" value="75" style="width:80px;">
+              <span id="val-bg-opacity" style="min-width:35px; text-align:right;">75%</span>
+            </div>
+          </div>
+
+          <div class="setting-item">
+            <label>Active Text Color (Gradient)</label>
+            <div style="display:flex; align-items:center; gap:8px;">
+              <input type="color" id="setting-active-color-1" value="#00f2fe" title="Gradient Start">
+              <input type="color" id="setting-active-color-2" value="#4facfe" title="Gradient End">
+            </div>
+          </div>
+
+          <div class="setting-item">
+            <label for="setting-inactive-color">Inactive Text Color & Opacity</label>
+            <div style="display:flex; align-items:center; gap:8px;">
+              <input type="color" id="setting-inactive-color" value="#ffffff">
+              <input type="range" id="setting-inactive-opacity" min="0" max="100" value="50" style="width:80px;">
+              <span id="val-inactive-opacity" style="min-width:35px; text-align:right;">50%</span>
+            </div>
+          </div>
+
+          <div class="setting-item">
+            <label for="setting-glow-color">Active Text Glow & Blur</label>
+            <div style="display:flex; align-items:center; gap:6px;">
+              <input type="color" id="setting-glow-color" value="#00f2fe">
+              <input type="range" id="setting-glow-blur" min="0" max="30" value="12" style="width:50px;" title="Glow Blur">
+              <span id="val-glow-blur" style="min-width:25px; font-size:11px;">12px</span>
+              <input type="range" id="setting-glow-opacity" min="0" max="100" value="45" style="width:50px;" title="Glow Opacity">
+              <span id="val-glow-opacity" style="min-width:25px; font-size:11px;">45%</span>
+            </div>
+          </div>
+
+          <div class="setting-item">
+            <label for="setting-furigana-color">Furigana Text Color</label>
+            <input type="color" id="setting-furigana-color" value="#38bdf8">
           </div>
 
           <div class="setting-item">
