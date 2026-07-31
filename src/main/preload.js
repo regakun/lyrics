@@ -7,6 +7,7 @@ contextBridge.exposeInMainWorld('api', {
   toggleLock: val => ipcRenderer.invoke('toggle-lock', val),
   setIgnoreMouse: ignore => ipcRenderer.invoke('set-ignore-mouse', ignore),
   searchLyrics: (title, artist, duration) => ipcRenderer.invoke('search-lyrics', { title, artist, duration }),
+  applyLyrics: (lyrics) => ipcRenderer.invoke('apply-lyrics', lyrics),
   openControlPanel: () => ipcRenderer.invoke('open-control'),
 
   onTrackUpdate: callback => {

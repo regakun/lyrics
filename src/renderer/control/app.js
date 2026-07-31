@@ -3,6 +3,7 @@
 let currentStore = null;
 let currentTrack = null;
 let currentLyrics = null;
+let latestSearchResult = null;
 
 // DOM Elements
 const elTabs = document.querySelectorAll('.nav-item');
@@ -178,25 +179,57 @@ async function handleSearch() {
     return;
   }
 
-  elSearchResultsList.innerHTML = `<p class="placeholder-text">Searching LRCLIB & NetEase databases...</p>`;
+  elSearchResultsList.innerHTML = `<p class="placeholder-text">Searching lyrics databases...</p>`;
 
   try {
     const result = await window.api.searchLyrics(title, artist, 0);
     if (result && (result.parsed?.length > 0 || result.raw)) {
+      latestSearchResult = result;
+      const isPlaying = currentTrack && currentTrack.title;
+      
       elSearchResultsList.innerHTML = `
-        <div class="card" style="background:#0b0f19;">
-          <h4>${result.trackName || title} — ${result.artistName || artist}</h4>
-          <p class="subtext">Source: ${result.source} | Synced: ${result.synced ? 'Yes' : 'No'}</p>
+        <div class="card" style="background:#0b0f19; gap: 8px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; width:100%;">
+            <h4 style="margin:0; text-align:left; font-size:14px; font-weight:600;">${result.trackName || title} — ${result.artistName || artist}</h4>
+            <button id="btn-apply-lyrics" class="btn btn-primary" style="padding: 6px 12px; font-size: 11px; white-space: nowrap;" ${isPlaying ? '' : 'disabled style="opacity:0.5; cursor:not-allowed;"'}>
+              ${isPlaying ? 'Use These Lyrics' : 'No Active Track'}
+            </button>
+          </div>
+          <p class="subtext" style="margin:0;">Source: ${result.source} | Synced: ${result.synced ? 'Yes' : 'No'}</p>
           <div class="lyrics-scroll-box" style="margin-top:10px;">
             ${result.parsed.map(l => `<div>[${formatTimeMs(l.time)}] ${l.text}</div>`).join('')}
           </div>
         </div>
       `;
+
+      if (isPlaying) {
+        document.getElementById('btn-apply-lyrics').addEventListener('click', handleApplyLyrics);
+      }
     } else {
       elSearchResultsList.innerHTML = `<p class="placeholder-text">No lyrics found for "${title}".</p>`;
     }
   } catch (e) {
     elSearchResultsList.innerHTML = `<p class="placeholder-text" style="color:#ef4444;">Search failed: ${e.message}</p>`;
+  }
+}
+
+async function handleApplyLyrics() {
+  if (!currentTrack || !currentTrack.title) {
+    alert('No track is currently playing. Please start playing a song first.');
+    return;
+  }
+
+  if (!latestSearchResult) return;
+
+  try {
+    const success = await window.api.applyLyrics(latestSearchResult);
+    if (success) {
+      alert(`Applied lyrics to "${currentTrack.title}"!`);
+    } else {
+      alert('Failed to apply lyrics.');
+    }
+  } catch (e) {
+    alert('Error applying lyrics: ' + e.message);
   }
 }
 
