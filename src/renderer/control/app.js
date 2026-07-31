@@ -54,6 +54,7 @@ const valGlowOpacity = document.getElementById('val-glow-opacity');
 
 const inputFuriganaColor = document.getElementById('setting-furigana-color');
 
+const inputOneLine = document.getElementById('setting-one-line');
 const inputTransparentBg = document.getElementById('setting-transparent-bg');
 const inputShowFurigana = document.getElementById('setting-show-furigana');
 const inputClickThrough = document.getElementById('setting-click-through');
@@ -152,6 +153,10 @@ async function init() {
     window.api.updateStore('appearance.furiganaColor', e.target.value);
   });
 
+  inputOneLine.addEventListener('change', e => {
+    window.api.updateStore('appearance.oneLineMode', e.target.checked);
+  });
+
   inputTransparentBg.addEventListener('change', e => {
     window.api.updateStore('appearance.transparentBg', e.target.checked);
   });
@@ -220,6 +225,7 @@ function applyStoreValues(store) {
   // Furigana
   inputFuriganaColor.value = app.furiganaColor || '#38bdf8';
 
+  inputOneLine.checked = Boolean(app.oneLineMode);
   inputTransparentBg.checked = Boolean(app.transparentBg);
   inputShowFurigana.checked = lyr.showFurigana !== false;
   inputClickThrough.checked = Boolean(win.clickThrough);
