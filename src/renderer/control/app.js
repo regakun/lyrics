@@ -33,7 +33,27 @@ const elSearchResultsList = document.getElementById('search-results-list');
 // Settings Elements
 const inputFontSize = document.getElementById('setting-font-size');
 const valFontSize = document.getElementById('val-font-size');
+const inputFontFamily = document.getElementById('setting-font-family');
+
 const inputBgColor = document.getElementById('setting-bg-color');
+const inputBgOpacity = document.getElementById('setting-bg-opacity');
+const valBgOpacity = document.getElementById('val-bg-opacity');
+
+const inputActiveColor1 = document.getElementById('setting-active-color-1');
+const inputActiveColor2 = document.getElementById('setting-active-color-2');
+
+const inputInactiveColor = document.getElementById('setting-inactive-color');
+const inputInactiveOpacity = document.getElementById('setting-inactive-opacity');
+const valInactiveOpacity = document.getElementById('val-inactive-opacity');
+
+const inputGlowColor = document.getElementById('setting-glow-color');
+const inputGlowBlur = document.getElementById('setting-glow-blur');
+const valGlowBlur = document.getElementById('val-glow-blur');
+const inputGlowOpacity = document.getElementById('setting-glow-opacity');
+const valGlowOpacity = document.getElementById('val-glow-opacity');
+
+const inputFuriganaColor = document.getElementById('setting-furigana-color');
+
 const inputTransparentBg = document.getElementById('setting-transparent-bg');
 const inputShowFurigana = document.getElementById('setting-show-furigana');
 const inputClickThrough = document.getElementById('setting-click-through');
@@ -84,6 +104,54 @@ async function init() {
     window.api.updateStore('appearance.fontSize', parseInt(e.target.value, 10));
   });
 
+  inputFontFamily.addEventListener('change', e => {
+    window.api.updateStore('appearance.fontFamily', e.target.value);
+  });
+
+  inputBgColor.addEventListener('input', e => {
+    window.api.updateStore('appearance.bgColor', e.target.value);
+  });
+
+  inputBgOpacity.addEventListener('input', e => {
+    valBgOpacity.textContent = `${e.target.value}%`;
+    window.api.updateStore('appearance.bgOpacity', parseFloat(e.target.value) / 100);
+  });
+
+  inputActiveColor1.addEventListener('input', e => {
+    window.api.updateStore('appearance.activeColor1', e.target.value);
+  });
+
+  inputActiveColor2.addEventListener('input', e => {
+    window.api.updateStore('appearance.activeColor2', e.target.value);
+  });
+
+  inputInactiveColor.addEventListener('input', e => {
+    window.api.updateStore('appearance.inactiveColor', e.target.value);
+  });
+
+  inputInactiveOpacity.addEventListener('input', e => {
+    valInactiveOpacity.textContent = `${e.target.value}%`;
+    window.api.updateStore('appearance.inactiveOpacity', parseFloat(e.target.value) / 100);
+  });
+
+  inputGlowColor.addEventListener('input', e => {
+    window.api.updateStore('appearance.glowColor', e.target.value);
+  });
+
+  inputGlowBlur.addEventListener('input', e => {
+    valGlowBlur.textContent = `${e.target.value}px`;
+    window.api.updateStore('appearance.glowBlur', parseInt(e.target.value, 10));
+  });
+
+  inputGlowOpacity.addEventListener('input', e => {
+    valGlowOpacity.textContent = `${e.target.value}%`;
+    window.api.updateStore('appearance.glowOpacity', parseFloat(e.target.value) / 100);
+  });
+
+  inputFuriganaColor.addEventListener('input', e => {
+    window.api.updateStore('appearance.furiganaColor', e.target.value);
+  });
+
   inputTransparentBg.addEventListener('change', e => {
     window.api.updateStore('appearance.transparentBg', e.target.checked);
   });
@@ -117,6 +185,40 @@ function applyStoreValues(store) {
     inputFontSize.value = app.fontSize;
     valFontSize.textContent = `${app.fontSize}px`;
   }
+
+  if (app.fontFamily) {
+    inputFontFamily.value = app.fontFamily;
+  }
+
+  // Background
+  inputBgColor.value = app.bgColor || '#0f172a';
+  const bgOpacityPct = Math.round((app.bgOpacity !== undefined ? app.bgOpacity : 0.75) * 100);
+  inputBgOpacity.value = bgOpacityPct;
+  valBgOpacity.textContent = `${bgOpacityPct}%`;
+
+  // Active Gradient
+  inputActiveColor1.value = app.activeColor1 || '#00f2fe';
+  inputActiveColor2.value = app.activeColor2 || '#4facfe';
+
+  // Inactive Text
+  inputInactiveColor.value = app.inactiveColor || '#ffffff';
+  const inactiveOpacityPct = Math.round((app.inactiveOpacity !== undefined ? app.inactiveOpacity : 0.5) * 100);
+  inputInactiveOpacity.value = inactiveOpacityPct;
+  valInactiveOpacity.textContent = `${inactiveOpacityPct}%`;
+
+  // Glow
+  inputGlowColor.value = app.glowColor || '#00f2fe';
+  
+  const glowBlur = app.glowBlur !== undefined ? app.glowBlur : 12;
+  inputGlowBlur.value = glowBlur;
+  valGlowBlur.textContent = `${glowBlur}px`;
+
+  const glowOpacityPct = Math.round((app.glowOpacity !== undefined ? app.glowOpacity : 0.45) * 100);
+  inputGlowOpacity.value = glowOpacityPct;
+  valGlowOpacity.textContent = `${glowOpacityPct}%`;
+
+  // Furigana
+  inputFuriganaColor.value = app.furiganaColor || '#38bdf8';
 
   inputTransparentBg.checked = Boolean(app.transparentBg);
   inputShowFurigana.checked = lyr.showFurigana !== false;

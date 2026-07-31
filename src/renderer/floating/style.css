@@ -5,9 +5,20 @@
   user-select: none;
 }
 
+:root {
+  --font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --bg-color: rgba(15, 23, 42, 0.75);
+  --active-color-1: #00f2fe;
+  --active-color-2: #4facfe;
+  --inactive-color: rgba(255, 255, 255, 0.5);
+  --glow-color: rgba(0, 242, 254, 0.45);
+  --glow-blur: 12px;
+  --furigana-color: #38bdf8;
+}
+
 body {
   background: transparent;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  font-family: var(--font-family);
   overflow: hidden;
   height: 100vh;
   width: 100vw;
@@ -18,7 +29,7 @@ body {
   width: 100%;
   display: flex;
   flex-direction: column;
-  background: rgba(15, 23, 42, 0.75);
+  background: var(--bg-color);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
   border: 1px solid rgba(255, 255, 255, 0.12);
@@ -125,10 +136,10 @@ body {
 .line-active {
   font-size: 24px;
   font-weight: 700;
-  background: linear-gradient(135deg, #00f2fe 0%, #4facfe 100%);
+  background: linear-gradient(135deg, var(--active-color-1) 0%, var(--active-color-2) 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
-  filter: drop-shadow(0 0 12px rgba(0, 242, 254, 0.45));
+  filter: drop-shadow(0 0 var(--glow-blur) var(--glow-color));
   margin: 4px 0;
 }
 
@@ -136,7 +147,7 @@ body {
 .line-prev, .line-next {
   font-size: 15px;
   font-weight: 500;
-  color: rgba(255, 255, 255, 0.5);
+  color: var(--inactive-color);
   height: 22px;
 }
 
@@ -166,8 +177,8 @@ rt {
   font-size: 0.45em;
   font-weight: 600;
   line-height: 1.1;
-  color: #38bdf8;
-  -webkit-text-fill-color: #38bdf8;
+  color: var(--furigana-color);
+  -webkit-text-fill-color: var(--furigana-color);
   filter: none;
   opacity: 0.95;
   user-select: none;

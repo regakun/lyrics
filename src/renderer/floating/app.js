@@ -73,12 +73,26 @@ async function init() {
   startAnimationLoop();
 }
 
+function hexToRgba(hex, opacity) {
+  if (!hex) return 'transparent';
+  let cleanHex = hex.replace('#', '');
+  if (cleanHex.length === 3) {
+    cleanHex = cleanHex[0] + cleanHex[0] + cleanHex[1] + cleanHex[1] + cleanHex[2] + cleanHex[2];
+  }
+  const r = parseInt(cleanHex.slice(0, 2), 16);
+  const g = parseInt(cleanHex.slice(2, 4), 16);
+  const b = parseInt(cleanHex.slice(4, 6), 16);
+  return `rgba(${r}, ${g}, ${b}, ${opacity})`;
+}
+
 function applyStoreSettings(store) {
   if (!store) return;
 
   const app = store.appearance || {};
   const win = store.window || {};
   const lyr = store.lyrics || {};
+
+  const root = document.documentElement;
 
   // Custom Font Size & Colors
   if (app.fontSize) {
@@ -88,12 +102,32 @@ function applyStoreSettings(store) {
   }
 
   if (app.fontFamily) {
-    document.body.style.fontFamily = app.fontFamily;
+    root.style.setProperty('--font-family', app.fontFamily);
   }
 
-  if (app.backgroundColor) {
-    elContainer.style.background = app.backgroundColor;
-  }
+  // Background
+  const bgColor = app.bgColor || '#0f172a';
+  const bgOpacity = app.bgOpacity !== undefined ? app.bgOpacity : 0.75;
+  root.style.setProperty('--bg-color', hexToRgba(bgColor, bgOpacity));
+
+  // Active Gradient
+  root.style.setProperty('--active-color-1', app.activeColor1 || '#00f2fe');
+  root.style.setProperty('--active-color-2', app.activeColor2 || '#4facfe');
+
+  // Inactive Text
+  const inactiveColor = app.inactiveColor || '#ffffff';
+  const inactiveOpacity = app.inactiveOpacity !== undefined ? app.inactiveOpacity : 0.5;
+  root.style.setProperty('--inactive-color', hexToRgba(inactiveColor, inactiveOpacity));
+
+  // Glow
+  const glowColor = app.glowColor || '#00f2fe';
+  const glowBlur = app.glowBlur !== undefined ? app.glowBlur : 12;
+  const glowOpacity = app.glowOpacity !== undefined ? app.glowOpacity : 0.45;
+  root.style.setProperty('--glow-blur', `${glowBlur}px`);
+  root.style.setProperty('--glow-color', hexToRgba(glowColor, glowOpacity));
+
+  // Furigana
+  root.style.setProperty('--furigana-color', app.furiganaColor || '#38bdf8');
 
   // Transparent Background Mode
   if (app.transparentBg) {
