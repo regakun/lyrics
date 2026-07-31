@@ -216,3 +216,9 @@ rt {
   -webkit-text-stroke: 0.8px #000000;
 }
 
+/* One-Line Lyrics Mode */
+.lyrics-container.is-one-line .line-prev,
+.lyrics-container.is-one-line .line-next {
+  display: none !important;
+}
+

@@ -136,6 +136,13 @@ function applyStoreSettings(store) {
     elContainer.classList.remove('is-transparent-bg');
   }
 
+  // One-Line Mode
+  if (app.oneLineMode) {
+    elContainer.classList.add('is-one-line');
+  } else {
+    elContainer.classList.remove('is-one-line');
+  }
+
   // Offset badge
   const offsetSec = (lyr.offsetMs || 0) / 1000;
   elOffsetBadge.textContent = `${offsetSec > 0 ? '+' : ''}${offsetSec}s`;
