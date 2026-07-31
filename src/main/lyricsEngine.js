@@ -2,6 +2,7 @@ const axios = require('axios');
 const fs = require('fs');
 const path = require('path');
 const store = require('./store');
+const furigana = require('./furigana');
 
 class LyricsEngine {
   constructor() {
@@ -232,9 +233,33 @@ class LyricsEngine {
       };
     }
 
+    // Enrich with Furigana annotations
+    if (lyrics && lyrics.parsed && lyrics.parsed.length > 0) {
+      lyrics = await this.enrichWithFurigana(lyrics);
+    }
+
     // Cache result
     this.saveCachedLyrics(title, artist, lyrics);
     return lyrics;
+  }
+
+  async enrichWithFurigana(lyrics) {
+    if (!lyrics || !Array.isArray(lyrics.parsed)) return lyrics;
+
+    const enrichedLines = await Promise.all(
+      lyrics.parsed.map(async line => {
+        const res = await furigana.processText(line.text);
+        return {
+          ...line,
+          furiganaHtml: res.furiganaHtml
+        };
+      })
+    );
+
+    return {
+      ...lyrics,
+      parsed: enrichedLines
+    };
   }
 }
 
