@@ -251,6 +251,37 @@ function setupIPC() {
     return false;
   });
 
+  ipcMain.handle('search-lyrics-candidates', async (event, { title, artist }) => {
+    return await lyricsEngine.searchLyricsCandidates(title, artist);
+  });
+
+  ipcMain.handle('preview-lyrics-candidate', async (event, { candidate }) => {
+    return await lyricsEngine.getLyricsForCandidate(candidate);
+  });
+
+  ipcMain.handle('apply-lyrics-candidate', async (event, { candidate }) => {
+    if (currentTrackState && currentTrackState.title) {
+      let lyrics = await lyricsEngine.getLyricsForCandidate(candidate);
+      if (lyrics) {
+        // Process with furigana if needed
+        lyrics = await lyricsEngine.enrichWithFurigana(lyrics);
+        
+        lyricsEngine.saveCachedLyrics(currentTrackState.title, currentTrackState.artist, lyrics);
+
+        currentLyrics = lyrics;
+        const payload = {
+          track: currentTrackState,
+          lyrics: currentLyrics
+        };
+
+        if (floatingWindow) floatingWindow.webContents.send('track-update', payload);
+        if (controlWindow) controlWindow.webContents.send('track-update', payload);
+        return true;
+      }
+    }
+    return false;
+  });
+
   ipcMain.handle('get-current-track', () => {
     return {
       track: currentTrackState,

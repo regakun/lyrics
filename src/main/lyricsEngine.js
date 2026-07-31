@@ -403,6 +403,190 @@ class LyricsEngine {
       parsed: enrichedLines
     };
   }
+  async searchLyricsCandidates(title, artist) {
+    const cleanTitle = this.cleanTrackTitle(title);
+    const cleanArtist = artist ? artist.split(',')[0].split('feat')[0].split('ft')[0].trim() : '';
+    const query = `${cleanTitle} ${cleanArtist}`.trim();
+    const candidates = [];
+
+    // 1. Fetch from LRCLIB
+    try {
+      const lrclibRes = await axios.get('https://lrclib.net/api/search', {
+        params: { q: query },
+        headers: { 'User-Agent': this.userAgent },
+        timeout: 5000
+      });
+      if (lrclibRes.data && Array.isArray(lrclibRes.data)) {
+        lrclibRes.data.slice(0, 5).forEach(item => {
+          candidates.push({
+            id: `lrclib-${item.id}`,
+            title: item.trackName,
+            artist: item.artistName,
+            album: item.albumName || '',
+            duration: item.duration || 0,
+            source: 'LRCLIB',
+            engineData: {
+              type: 'lrclib',
+              syncedLyrics: item.syncedLyrics,
+              plainLyrics: item.plainLyrics,
+              trackName: item.trackName,
+              artistName: item.artistName
+            }
+          });
+        });
+      }
+    } catch (e) {
+      // Ignore
+    }
+
+    // 2. Fetch from NetEase
+    try {
+      const neteaseRes = await axios.get('https://music.163.com/api/search/get/web', {
+        params: { s: query, type: 1, offset: 0, total: true, limit: 5 },
+        headers: {
+          'User-Agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36',
+          'Referer': 'https://music.163.com/'
+        },
+        timeout: 5000
+      });
+      const songs = neteaseRes.data?.result?.songs;
+      if (songs && Array.isArray(songs)) {
+        songs.forEach(item => {
+          candidates.push({
+            id: `netease-${item.id}`,
+            title: item.name,
+            artist: item.artists?.map(a => a.name).join(', ') || '',
+            album: item.album?.name || '',
+            duration: item.duration ? Math.round(item.duration / 1000) : 0,
+            source: 'NetEase',
+            engineData: {
+              type: 'netease',
+              songId: item.id,
+              trackName: item.name,
+              artistName: item.artists?.map(a => a.name).join(', ') || ''
+            }
+          });
+        });
+      }
+    } catch (e) {
+      // Ignore
+    }
+
+    // 3. Fetch from KuGou
+    try {
+      const kugouRes = await axios.get('http://songsearch.kugou.com/song_search_v2', {
+        params: {
+          keyword: query,
+          page: 1,
+          pagesize: 5,
+          platform: 'WebFilter',
+          userid: '0',
+          is_high: '1'
+        },
+        headers: {
+          'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36',
+        },
+        timeout: 5000
+      });
+      const lists = kugouRes.data?.data?.lists;
+      if (lists && Array.isArray(lists)) {
+        lists.forEach(item => {
+          candidates.push({
+            id: `kugou-${item.FileHash}`,
+            title: item.SongName,
+            artist: item.SingerName,
+            album: item.AlbumName || '',
+            duration: item.Duration || 0,
+            source: 'KuGou',
+            engineData: {
+              type: 'kugou',
+              hash: item.FileHash || item.HQFileHash,
+              trackName: item.SongName,
+              artistName: item.SingerName
+            }
+          });
+        });
+      }
+    } catch (e) {
+      // Ignore
+    }
+
+    return candidates;
+  }
+
+  async getLyricsForCandidate(candidate) {
+    if (!candidate || !candidate.engineData) return null;
+    const { type } = candidate.engineData;
+
+    try {
+      if (type === 'lrclib') {
+        const raw = candidate.engineData.syncedLyrics || candidate.engineData.plainLyrics;
+        if (raw) {
+          return {
+            source: 'LRCLIB (Manual)',
+            synced: Boolean(candidate.engineData.syncedLyrics),
+            raw,
+            parsed: this.parseLRC(raw),
+            trackName: candidate.title,
+            artistName: candidate.artist
+          };
+        }
+      } else if (type === 'netease') {
+        const lyricRes = await axios.get('https://music.163.com/api/song/lyric', {
+          params: { id: candidate.engineData.songId, lv: 1, kv: 1, tv: -1 },
+          headers: { 'Referer': 'https://music.163.com/' },
+          timeout: 5000
+        });
+        const lrc = lyricRes.data?.lrc?.lyric;
+        if (lrc) {
+          return {
+            source: 'NetEase (Manual)',
+            synced: true,
+            raw: lrc,
+            parsed: this.parseLRC(lrc),
+            trackName: candidate.title,
+            artistName: candidate.artist
+          };
+        }
+      } else if (type === 'kugou') {
+        const lyricSearchRes = await axios.get('http://lyrics.kugou.com/search', {
+          params: { ver: 1, man: 'yes', client: 'pc', hash: candidate.engineData.hash },
+          headers: { 'User-Agent': 'Mozilla/5.0' },
+          timeout: 5000
+        });
+        const candidates = lyricSearchRes.data?.candidates;
+        if (candidates && candidates.length > 0) {
+          const downloadRes = await axios.get('http://lyrics.kugou.com/download', {
+            params: {
+              ver: 1,
+              client: 'pc',
+              id: candidates[0].id,
+              accesskey: candidates[0].accesskey,
+              fmt: 'lrc',
+              charset: 'utf8'
+            },
+            headers: { 'User-Agent': 'Mozilla/5.0' },
+            timeout: 5000
+          });
+          const base64Content = downloadRes.data?.content;
+          if (base64Content) {
+            const lrc = Buffer.from(base64Content, 'base64').toString('utf8');
+            return {
+              source: 'KuGou (Manual)',
+              synced: lrc.includes('['),
+              raw: lrc,
+              parsed: this.parseLRC(lrc),
+              trackName: candidate.title,
+              artistName: candidate.artist
+            };
+          }
+        }
+      }
+    } catch (e) {
+      console.warn('Failed to fetch lyrics for candidate:', e.message);
+    }
+    return null;
+  }
 }
 
 module.exports = new LyricsEngine();
