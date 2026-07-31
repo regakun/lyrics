@@ -25,7 +25,8 @@ const defaults = {
   lyrics: {
     offsetMs: 0,
     provider: 'auto', // 'auto', 'lrclib', 'netease'
-    autoRecognize: true
+    autoRecognize: true,
+    showFurigana: true
   }
 };
 

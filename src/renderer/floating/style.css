@@ -156,3 +156,24 @@ body {
 .is-click-through {
   pointer-events: none;
 }
+
+/* Japanese Furigana Styling */
+ruby {
+  ruby-align: center;
+}
+
+rt {
+  font-size: 0.45em;
+  font-weight: 600;
+  line-height: 1.1;
+  color: #38bdf8;
+  -webkit-text-fill-color: #38bdf8;
+  filter: none;
+  opacity: 0.95;
+  user-select: none;
+}
+
+rp {
+  display: none;
+}
+
