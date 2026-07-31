@@ -19,13 +19,15 @@ const defaults = {
     inactiveColor: '#a0aec0',
     backgroundColor: 'rgba(15, 23, 42, 0.75)',
     blurBackground: true,
+    transparentBg: false,
     showTwoLines: true,
     alignment: 'center'
   },
   lyrics: {
     offsetMs: 0,
     provider: 'auto', // 'auto', 'lrclib', 'netease'
-    autoRecognize: true
+    autoRecognize: true,
+    showFurigana: true
   }
 };
 
