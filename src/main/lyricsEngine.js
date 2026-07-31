@@ -50,8 +50,10 @@ class LyricsEngine {
    * Build cache key from title & artist
    */
   getCacheFileName(title, artist) {
-    const safeTitle = (title || 'unknown').toLowerCase().replace(/[^a-z0-9]/g, '_');
-    const safeArtist = (artist || 'unknown').toLowerCase().replace(/[^a-z0-9]/g, '_');
+    const cleanTitle = this.cleanTrackTitle(title);
+    const cleanArtist = artist ? artist.split(',')[0].split('feat')[0].split('ft')[0].trim() : '';
+    const safeTitle = (cleanTitle || 'unknown').toLowerCase().replace(/[^a-z0-9]/g, '_');
+    const safeArtist = (cleanArtist || 'unknown').toLowerCase().replace(/[^a-z0-9]/g, '_');
     return `${safeTitle}__${safeArtist}.json`;
   }
 

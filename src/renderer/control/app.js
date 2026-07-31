@@ -184,6 +184,13 @@ async function init() {
   inputLockPos.addEventListener('change', e => {
     window.api.toggleLock(e.target.checked);
   });
+
+  inputSearchTitle.addEventListener('input', () => {
+    inputSearchTitle.dataset.autoPrefilled = 'false';
+  });
+  inputSearchArtist.addEventListener('input', () => {
+    inputSearchArtist.dataset.autoPrefilled = 'false';
+  });
 }
 
 function applyStoreValues(store) {
@@ -258,6 +265,16 @@ function updateTrackInfo() {
     elPlayerBadge.textContent = currentTrack.player || 'MPRIS';
     elCurrentTitle.textContent = currentTrack.title;
     elCurrentArtist.textContent = currentTrack.artist || 'Unknown Artist';
+
+    // Prefill search inputs on track change if they haven't been edited manually
+    if (!inputSearchTitle.value || inputSearchTitle.dataset.autoPrefilled === 'true') {
+      inputSearchTitle.value = currentTrack.title;
+      inputSearchTitle.dataset.autoPrefilled = 'true';
+    }
+    if (!inputSearchArtist.value || inputSearchArtist.dataset.autoPrefilled === 'true') {
+      inputSearchArtist.value = currentTrack.artist || '';
+      inputSearchArtist.dataset.autoPrefilled = 'true';
+    }
   } else {
     elPlayerBadge.textContent = 'MPRIS';
     elCurrentTitle.textContent = 'No Track Playing';
@@ -305,14 +322,12 @@ async function handleSearch() {
     const result = await window.api.searchLyrics(title, artist, 0);
     if (result && (result.parsed?.length > 0 || result.raw)) {
       latestSearchResult = result;
-      const isPlaying = currentTrack && currentTrack.title;
-      
       elSearchResultsList.innerHTML = `
         <div class="card" style="background:#0b0f19; gap: 8px;">
           <div style="display:flex; justify-content:space-between; align-items:center; width:100%;">
             <h4 style="margin:0; text-align:left; font-size:14px; font-weight:600;">${result.trackName || title} — ${result.artistName || artist}</h4>
-            <button id="btn-apply-lyrics" class="btn btn-primary" style="padding: 6px 12px; font-size: 11px; white-space: nowrap;" ${isPlaying ? '' : 'disabled style="opacity:0.5; cursor:not-allowed;"'}>
-              ${isPlaying ? 'Use These Lyrics' : 'No Active Track'}
+            <button id="btn-apply-lyrics" class="btn btn-primary" style="padding: 6px 12px; font-size: 11px; white-space: nowrap;">
+              Use These Lyrics
             </button>
           </div>
           <p class="subtext" style="margin:0;">Source: ${result.source} | Synced: ${result.synced ? 'Yes' : 'No'}</p>
@@ -322,9 +337,7 @@ async function handleSearch() {
         </div>
       `;
 
-      if (isPlaying) {
-        document.getElementById('btn-apply-lyrics').addEventListener('click', handleApplyLyrics);
-      }
+      document.getElementById('btn-apply-lyrics').addEventListener('click', handleApplyLyrics);
     } else {
       elSearchResultsList.innerHTML = `<p class="placeholder-text">No lyrics found for "${title}".</p>`;
     }
