@@ -87,8 +87,77 @@ async function init() {
     window.api.openControlPanel();
   });
 
+  // Setup Window Drag & Resize Handlers
+  setupWindowControls();
+
   // Start Animation Loop
   startAnimationLoop();
+}
+
+function setupWindowControls() {
+  const elDragHandle = document.getElementById('drag-handle');
+  const elResizeHandle = document.getElementById('resize-handle');
+
+  let isDragging = false;
+  let dragScreenX = 0;
+  let dragScreenY = 0;
+
+  if (elDragHandle) {
+    elDragHandle.addEventListener('mousedown', (e) => {
+      if (e.target.closest('.control-actions')) return;
+      if (currentStore?.window?.locked) return;
+      isDragging = true;
+      dragScreenX = e.screenX;
+      dragScreenY = e.screenY;
+    });
+
+    window.addEventListener('mousemove', (e) => {
+      if (!isDragging) return;
+      const deltaX = e.screenX - dragScreenX;
+      const deltaY = e.screenY - dragScreenY;
+      dragScreenX = e.screenX;
+      dragScreenY = e.screenY;
+      if (deltaX !== 0 || deltaY !== 0) {
+        window.api.moveWindow(deltaX, deltaY);
+      }
+    });
+
+    window.addEventListener('mouseup', () => {
+      isDragging = false;
+    });
+  }
+
+  let isResizing = false;
+  let startX = 0;
+  let startY = 0;
+  let startW = 0;
+  let startH = 0;
+
+  if (elResizeHandle) {
+    elResizeHandle.addEventListener('mousedown', (e) => {
+      if (currentStore?.window?.locked) return;
+      isResizing = true;
+      startX = e.clientX;
+      startY = e.clientY;
+      startW = window.innerWidth;
+      startH = window.innerHeight;
+      e.preventDefault();
+      e.stopPropagation();
+    });
+
+    window.addEventListener('mousemove', (e) => {
+      if (!isResizing) return;
+      const deltaX = e.clientX - startX;
+      const deltaY = e.clientY - startY;
+      const newW = startW + deltaX;
+      const newH = startH + deltaY;
+      window.api.resizeWindow(newW, newH);
+    });
+
+    window.addEventListener('mouseup', () => {
+      isResizing = false;
+    });
+  }
 }
 
 function hexToRgba(hex, opacity) {

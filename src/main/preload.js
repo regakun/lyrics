@@ -13,6 +13,8 @@ contextBridge.exposeInMainWorld('api', {
   applyLyricsCandidate: (candidate) => ipcRenderer.invoke('apply-lyrics-candidate', { candidate }),
   getCurrentTrack: () => ipcRenderer.invoke('get-current-track'),
   openControlPanel: () => ipcRenderer.invoke('open-control'),
+  moveWindow: (deltaX, deltaY) => ipcRenderer.invoke('move-window', { deltaX, deltaY }),
+  resizeWindow: (width, height) => ipcRenderer.invoke('resize-window', { width, height }),
 
   onTrackUpdate: callback => {
     ipcRenderer.on('track-update', (event, data) => callback(data));

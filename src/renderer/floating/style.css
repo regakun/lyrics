@@ -222,3 +222,26 @@ rt {
   display: none !important;
 }
 
+/* Resize Handle */
+.resize-handle {
+  position: absolute;
+  bottom: 4px;
+  right: 6px;
+  width: 16px;
+  height: 16px;
+  cursor: se-resize;
+  color: rgba(255, 255, 255, 0.4);
+  opacity: 0;
+  transition: opacity 0.2s ease, color 0.2s ease;
+  z-index: 100;
+  -webkit-app-region: no-drag;
+}
+
+.lyrics-container:hover .resize-handle {
+  opacity: 1;
+}
+
+.resize-handle:hover {
+  color: #00f2fe;
+}
+
