@@ -32,6 +32,7 @@ function createFloatingWindow() {
     skipTaskbar: true,
     resizable: true,
     hasShadow: false,
+    type: 'utility',
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
       nodeIntegration: false,
@@ -43,6 +44,7 @@ function createFloatingWindow() {
 
   // Floating window settings
   floatingWindow.setAlwaysOnTop(true, 'screen-saver');
+  floatingWindow.setVisibleOnAllWorkspaces(true, { visibleOnAllWorkspaces: true });
   if (winState.clickThrough) {
     floatingWindow.setIgnoreMouseEvents(true, { forward: true });
   }
@@ -236,7 +238,7 @@ function setupIPC() {
     if (currentTrackState && currentTrackState.title) {
       // Cache this lyric under the current track's name and artist
       lyricsEngine.saveCachedLyrics(currentTrackState.title, currentTrackState.artist, lyrics);
-      
+
       // Update local state and broadcast
       currentLyrics = lyrics;
       const payload = {
@@ -265,7 +267,7 @@ function setupIPC() {
       if (lyrics) {
         // Process with furigana if needed
         lyrics = await lyricsEngine.enrichWithFurigana(lyrics);
-        
+
         lyricsEngine.saveCachedLyrics(currentTrackState.title, currentTrackState.artist, lyrics);
 
         currentLyrics = lyrics;
@@ -291,6 +293,19 @@ function setupIPC() {
 
   ipcMain.handle('open-control', () => {
     createControlWindow();
+  });
+
+  ipcMain.handle('move-window', (event, { deltaX, deltaY }) => {
+    if (!floatingWindow) return;
+    const [x, y] = floatingWindow.getPosition();
+    floatingWindow.setPosition(x + deltaX, y + deltaY);
+  });
+
+  ipcMain.handle('resize-window', (event, { width, height }) => {
+    if (!floatingWindow) return;
+    const newWidth = Math.max(300, Math.round(width));
+    const newHeight = Math.max(80, Math.round(height));
+    floatingWindow.setSize(newWidth, newHeight);
   });
 }
 
